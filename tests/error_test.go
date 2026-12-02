@@ -19,6 +19,9 @@ func TestKindOf_Declared(t *testing.T) {
 	if k := model.KindOf(model.Invalid("x")); k != model.ErrorInvalid {
 		t.Errorf("got %v, want %v", k, model.ErrorInvalid)
 	}
+	if k := model.KindOf(model.Forbidden("x")); k != model.ErrorForbidden {
+		t.Errorf("got %v, want %v", k, model.ErrorForbidden)
+	}
 }
 
 func TestKindOf_PlainIsInternal(t *testing.T) {
@@ -106,6 +109,8 @@ func TestErrorKind_String(t *testing.T) {
 		{model.ErrorInvalid, "invalid"},
 		{model.ErrorNotFound, "not found"},
 		{model.ErrorConflict, "conflict"},
+		{model.ErrorUnreachable, "unreachable"},
+		{model.ErrorForbidden, "forbidden"},
 	}
 
 	for _, c := range cases {

@@ -17,9 +17,11 @@ const (
 	// ErrorUnreachable: the other side did not answer (no network, the server down or overloaded); the caller says
 	// so instead of treating it as a refusal.
 	ErrorUnreachable
+	// ErrorForbidden: the person may not do this (no permission); an administrator can grant it.
+	ErrorForbidden
 )
 
-// String renders the kind as a word: "internal", "invalid", "not found", "conflict", "unreachable".
+// String renders the kind as a word: "internal", "invalid", "not found", "conflict", "unreachable", "forbidden".
 func (k ErrorKind) String() string {
 	switch k {
 	case ErrorInvalid:
@@ -30,6 +32,8 @@ func (k ErrorKind) String() string {
 		return "conflict"
 	case ErrorUnreachable:
 		return "unreachable"
+	case ErrorForbidden:
+		return "forbidden"
 	default:
 		return "internal"
 	}
@@ -41,19 +45,22 @@ type Kinded interface {
 	Kind() ErrorKind
 }
 
-// Invalid, NotFound and Conflict are refusals a module declares as constants:
+// Invalid, NotFound, Conflict and Forbidden are refusals a module declares as constants:
 //
 //	const ErrNotFound model.NotFound = "service not found"
 type Invalid string
 type NotFound string
 type Conflict string
+type Forbidden string
 
-func (e Invalid) Error() string    { return string(e) }
-func (e Invalid) Kind() ErrorKind  { return ErrorInvalid }
-func (e NotFound) Error() string   { return string(e) }
-func (e NotFound) Kind() ErrorKind { return ErrorNotFound }
-func (e Conflict) Error() string   { return string(e) }
-func (e Conflict) Kind() ErrorKind { return ErrorConflict }
+func (e Invalid) Error() string     { return string(e) }
+func (e Invalid) Kind() ErrorKind   { return ErrorInvalid }
+func (e NotFound) Error() string    { return string(e) }
+func (e NotFound) Kind() ErrorKind  { return ErrorNotFound }
+func (e Conflict) Error() string    { return string(e) }
+func (e Conflict) Kind() ErrorKind  { return ErrorConflict }
+func (e Forbidden) Error() string   { return string(e) }
+func (e Forbidden) Kind() ErrorKind { return ErrorForbidden }
 
 // FieldError is a validation failure of one field. Its text is the cause as before
 // ("name required"); Field is the field's Name, so a form can paint it.
