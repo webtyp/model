@@ -367,7 +367,7 @@ A table declares in `Definition.Allow` which CRUD actions it offers through the 
 ## 13. Rules and ModuleDefinition — domain rules by declaration
 
 ### 1. Overview in One Minute
-Every domain module declares its identity and entities in `ModuleDefinition`. For each entity, `Definition.Allow` defines what CRUD actions are exposed, and `Definition.Rules` declares whether each allowed action has a custom business rule (`AddMyBusinessRule`) or standard storage is sufficient (`HaveNoBusinessRule`). `Definition.MFA` specifies which allowed actions require second-factor authentication. `model` holds pure data contracts only; checking declarations is judged by `definitioncheck`, while `crud` and `definitionc` consume them.
+Every domain module declares its identity and entities in `ModuleDefinition`. For each entity, `Definition.Allow` defines what CRUD actions are exposed, and `Definition.Rules` declares whether each allowed action has a custom business rule (`AddMyBusinessRule`) or standard storage is sufficient (`HaveNoBusinessRule`). `Definition.MFA` specifies which allowed actions require second-factor authentication. `Definition.OfferedToAgents` names the allowed actions the module judges worth offering to an AI agent (MCP, WebMCP), closed by default, and `Definition.AgentAsksFirst` the offered actions the agent must confirm with the person first; the app still chooses which offered entities it opens. `model` holds pure data contracts only; checking declarations is judged by `definitioncheck`, while `crud` and `definitionc` consume them.
 
 ### 2. Repository Pieces & Responsibilities
 - `model.Rules` and `model.RuleMode`: data contracts declaring the rule mode (`AddMyBusinessRule` or `HaveNoBusinessRule`) per action.
@@ -387,4 +387,5 @@ Every domain module declares its identity and entities in `ModuleDefinition`. Fo
 - **Fail-closed:** The zero value of `RuleMode` is undeclared and rejected by `definitioncheck`; an allowed action must explicitly declare its rule mode.
 - **Contract separation:** `model` remains purely isomorphic and contains no tooling or error strings, preventing bloat in WASM client binaries.
 - **MFA subset:** `MFA` must be a subset of `Allow`; declaring MFA for an action not permitted is refused at check time.
+- **Agents:** `OfferedToAgents` ⊆ `Allow` and shares nothing with `MFA` (an agent cannot give a second factor); `AgentAsksFirst` ⊆ `OfferedToAgents`; an offered `Delete` must be in `AgentAsksFirst`.
 - **Revision:** `FieldDB.Revision` marks the integer column that counts a row's updates (at most one per entity, never the primary key: judged by `definitioncheck`); `crud` writes 1 on create, bumps it on each update and rejects a stale value, `orm` applies the change only if the column still holds the value read. It is data only: `model` holds no logic for it beyond `Field.IsRevision`.

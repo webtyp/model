@@ -33,6 +33,18 @@ type Definition struct {
 	//
 	//	MFA: model.Update | model.Delete
 	MFA Action
+	// OfferedToAgents is the set of allowed actions this module judges worth offering to an AI agent (an MCP client,
+	// a WebMCP page assistant). Zero = nothing: an agent never reaches the entity unless the module says so, and the
+	// app still chooses which offered entities it opens (appkit). It must be a subset of Allow and share nothing with
+	// MFA; offering Delete requires Delete in AgentAsksFirst (definitioncheck).
+	//
+	//	OfferedToAgents: model.Create | model.Read | model.Update | model.Delete
+	OfferedToAgents Action
+	// AgentAsksFirst is the set of offered actions an agent must confirm with the person before running: the tool
+	// is marked consequential (WebMCP) or destructive (MCP). It must be a subset of OfferedToAgents (definitioncheck).
+	//
+	//	AgentAsksFirst: model.Delete
+	AgentAsksFirst Action
 	// ExternalCalls are the calls to other systems that a rule of this entity may ask for, each with its mode and limits written out.
 	// Names are unique within the entity; ValidateExternalCalls checks them.
 	//
