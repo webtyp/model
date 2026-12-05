@@ -374,6 +374,30 @@ func TestReadValuesAllTypes(t *testing.T) {
 	}
 }
 
+func TestWriteValuesRoundTripsReadValues(t *testing.T) {
+	from := &fullMock{Text: "text", Int: 10, Int32: 32, Int64: 64, U: 100, U32: 320, U64: 640, Float: 1.1, Float32: 2.2,
+		Bool: true, Blob: []byte{0x01}, Raw: "{\"a\":1}"}
+	to := &fullMock{}
+	schema := from.Schema()
+	WriteValues(schema, to.Pointers(), ReadValues(schema, from.Pointers()))
+	if to.Text != "text" || to.Int != 10 || to.Int32 != 32 || to.Int64 != 64 || to.U != 100 || to.U32 != 320 ||
+		to.U64 != 640 || to.Float != 1.1 || to.Float32 != 2.2 || !to.Bool || len(to.Blob) != 1 || to.Raw != "{\"a\":1}" {
+		t.Fatalf("every scalar field must come back, got %+v", to)
+	}
+
+	// A nil entry leaves its field alone: only the fields the caller keeps are written.
+	vals := ReadValues(schema, (&fullMock{Text: "new", Int: 99}).Pointers())
+	for i := range vals {
+		if i != 0 {
+			vals[i] = nil
+		}
+	}
+	WriteValues(schema, to.Pointers(), vals)
+	if to.Text != "new" || to.Int != 10 {
+		t.Fatalf("only the kept field changes: text %q int %d", to.Text, to.Int)
+	}
+}
+
 func TestIsZeroPtrAllTypes(t *testing.T) {
 	var s = ""
 	if !IsZeroPtr(&s, FieldText) {

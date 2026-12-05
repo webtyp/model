@@ -34,6 +34,7 @@
 | [TestActionConstantValues](../tests/field_test.go) | ActionConstantValues |
 | [TestValidateFieldsRecursive](../tests/field_test.go) | ValidateFieldsRecursive |
 | [TestReadValuesAllTypes](../tests/field_test.go) | ReadValuesAllTypes |
+| [TestWriteValuesRoundTripsReadValues](../tests/field_test.go) | WriteValues writes back what ReadValues read; a nil entry leaves its field alone |
 | [TestIsZeroPtrAllTypes](../tests/field_test.go) | IsZeroPtrAllTypes |
 | [TestReadStringPtr](../tests/field_test.go) | ReadStringPtr |
 | [TestValidateFieldsWithOnlyFielder](../tests/field_test.go) | ValidateFieldsWithOnlyFielder |

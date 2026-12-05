@@ -526,6 +526,71 @@ func ReadValues(schema []Field, ptrs []any) []any {
 	return vals
 }
 
+// WriteValues is the inverse of ReadValues: it writes vals back through ptrs, field by field. A nil entry leaves
+// its field as it is, so a caller that clears the entries it does not want writes only some fields:
+//
+//	vals := model.ReadValues(schema, edited.Pointers())
+//	model.WriteValues(schema, cached.Pointers(), vals) // cached now holds edited's values
+//
+// Nested struct fields are skipped: ReadValues hands their pointer, which belongs to the record it was read from.
+func WriteValues(schema []Field, ptrs []any, vals []any) {
+	for i := range schema {
+		if i >= len(ptrs) || i >= len(vals) || vals[i] == nil || ptrs[i] == nil {
+			continue
+		}
+		switch p := ptrs[i].(type) {
+		case *string:
+			if v, ok := vals[i].(string); ok {
+				*p = v
+			}
+		case *int64:
+			if v, ok := vals[i].(int64); ok {
+				*p = v
+			}
+		case *int:
+			if v, ok := vals[i].(int); ok {
+				*p = v
+			}
+		case *int32:
+			if v, ok := vals[i].(int32); ok {
+				*p = v
+			}
+		case *uint:
+			if v, ok := vals[i].(uint); ok {
+				*p = v
+			}
+		case *uint32:
+			if v, ok := vals[i].(uint32); ok {
+				*p = v
+			}
+		case *uint64:
+			if v, ok := vals[i].(uint64); ok {
+				*p = v
+			}
+		case *float64:
+			if v, ok := vals[i].(float64); ok {
+				*p = v
+			}
+		case *float32:
+			if v, ok := vals[i].(float32); ok {
+				*p = v
+			}
+		case *bool:
+			if v, ok := vals[i].(bool); ok {
+				*p = v
+			}
+		case *[]byte:
+			if v, ok := vals[i].([]byte); ok {
+				*p = v
+			}
+		case *[]int:
+			if v, ok := vals[i].([]int); ok {
+				*p = v
+			}
+		}
+	}
+}
+
 // ReadStringPtr reads a string from a typed pointer.
 // Returns the string value and true if the pointer is *string, or ("", false) otherwise.
 func ReadStringPtr(ptr any) (string, bool) {
