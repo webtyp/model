@@ -127,3 +127,18 @@ func SplitKey(id string, n int) (parts []string, ok bool) {
 	}
 	return parts, true
 }
+
+// Child is a table whose rows a parent's form shows (Field.ShownInParentForm on the child's foreign key).
+// definitionc fills it; nobody writes one by hand.
+type Child struct {
+	Definition  *Definition       // the child table
+	ParentField string            // the child's foreign key: the parent record's id goes here
+	NewList     func() TableSlice // an empty list of the child's rows, for reading them
+}
+
+// Parent is implemented by the struct definitionc generates for a table that other tables show in its form.
+//
+//	if p, ok := rec.(model.Parent); ok { for _, c := range p.Children() { … } }
+type Parent interface {
+	Children() []Child
+}

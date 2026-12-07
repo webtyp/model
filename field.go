@@ -134,7 +134,14 @@ type Field struct {
 	// ShownWhen shows this field only while another field holds one of the
 	// listed values (see When). The zero value always shows it.
 	ShownWhen When
-	Exclude   bool // field exists on the generated struct but is NOT part of
+	// ShownInParentForm, on a foreign key (Ref set), shows this table's rows inside the form of the record the key
+	// points at: a medical history lists its attachments, and a file dropped there becomes a new row with this field
+	// set to that record's id. The parent never names its children (Go refuses two Definitions that point at each
+	// other: "initialization cycle"); definitionc writes the parent's Children() from this mark.
+	//
+	// Example: {Name: "medical_history_id", Type: model.Text(), Ref: &MedicalHistoryModel, ShownInParentForm: true}
+	ShownInParentForm bool
+	Exclude           bool // field exists on the generated struct but is NOT part of
 	// Pointers()/EncodeFields()/DecodeFields() — no persistence, no wire codec.
 	// Use for hand-managed data the struct must carry but ormc must not touch
 	// (e.g. a password hash set via a side channel, never scanned/serialized).
