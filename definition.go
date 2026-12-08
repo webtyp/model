@@ -56,6 +56,13 @@ type Definition struct {
 	//
 	//	var PatientModel = model.Definition{Name: "patient", ListsOnlyAfterSearch: true, …}
 	ListsOnlyAfterSearch bool
+	// StaffAlsoDeletes lets the roles that work with the module's records (WorksWithAllRecords, SeesOwnRecords) delete
+	// rows of this entity too; without it only a role that manages everything deletes. The entity's own Delete rule
+	// says when (definitioncheck requires Delete in Allow with AddMyBusinessRule): an attachment its doctor removes
+	// while the visit is open.
+	//
+	//	var AttachmentModel = model.Definition{Name: "attachment", Allow: model.Create | model.Read | model.Delete, StaffAlsoDeletes: true, …}
+	StaffAlsoDeletes bool
 }
 
 // Allower is implemented by the struct ormc generates from a Definition: what the table offers through the API.
