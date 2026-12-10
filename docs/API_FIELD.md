@@ -108,6 +108,7 @@ type Field struct {
     Help      string      // English instructions; translation key. Empty = no help shown.
     AlsoSetsField string  // another field this field's input also sets when committed (input.AlsoSetter)
     ShownWhen When        // show this field only while another field holds one of the listed values
+    KeptBesideChild bool  // stays in the form while a OneRowPerParent child's fields replace the others
     Type      Kind
     NotNull   bool
     OmitEmpty bool        // omit from JSON when JSON zero value
@@ -142,6 +143,7 @@ What one field declares about another, in the model and nowhere else:
 
 - `AlsoSetsField: "birthdate_estimated"` — when the person commits this field, its input also sets that field. The input decides the value (it implements `input.AlsoSetter`); `form.New` fails if it does not or the name is wrong.
 - `ShownWhen: model.When{Field: "document_type", In: []string{"passport"}}` — the field is shown only while the other holds a listed value; hidden, it is emptied, not validated and travels empty.
+- `KeptBesideChild: true` — while a `OneRowPerParent` child's fields replace the record's (a procedure report), this field stays in the form, after the child's fields (the visit's prescription). The fields not kept are only out of sight: they keep their values and are saved as they are (`form.Form.OnlyKeptBesideChild`, which `crudview` turns on).
 
 ### Exclude
 

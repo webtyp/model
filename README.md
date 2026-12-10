@@ -75,6 +75,8 @@ Mark one integer field as the row's revision and `crud` rejects an update that w
 
 `Field.IsRevision()` tells whether a field is that counter. `definitioncheck` refuses a revision that is not an integer, a second one, or the primary key.
 
+- `KeepVersions`: declares how many `model.Days` (e.g. `model.Years(15)`) a table keeps immutable record versions (`model.Versioned`).
+
 ## Documentation Map
 
 | Order | Document | What question it answers & when to read it |

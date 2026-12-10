@@ -22,6 +22,18 @@ func TestResourceOf_Table(t *testing.T) {
 	}
 }
 
+// A read model has no key but crud mounts it and requires its name to read it: the screen that lists it needs that name.
+func TestResourceOf_ReadModel(t *testing.T) {
+	def := &model.Definition{
+		Name:   "work_schedule",
+		Allow:  model.Read,
+		Fields: model.Fields{{Name: "staff_name"}},
+	}
+	if got := model.ResourceOf(def); got != "work_schedule" {
+		t.Errorf("ResourceOf() = %q; want %q", got, "work_schedule")
+	}
+}
+
 func TestResourceOf_NotATable(t *testing.T) {
 	// A Definition with no PK field (an args DTO)
 	def := &model.Definition{

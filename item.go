@@ -11,6 +11,7 @@ type Item struct {
 	Description string // secondary text (the fields marked ItemDescription, joined with JoinItem)
 	Badge       string // leading badge (the field marked ItemBadge); a date/time field is seconds since 1970, as text
 	Tone        string // optional categorical colour tone name (webtyp.com/color.Tone) for visual differentiation
+	Files       string // how many files the record holds (the field marked ItemFiles), as text; "" or "0" shows nothing
 }
 
 // Itemizer is a record that can be shown as a list entry. ormc implements it.
@@ -26,6 +27,7 @@ const (
 	ItemLabel                       // Item.Label; exactly one per listed model
 	ItemDescription                 // Item.Description; several are joined with JoinItem, in field order
 	ItemBadge                       // Item.Badge; at most one
+	ItemFiles                       // Item.Files: how many files the record holds (a clip and the number); at most one
 )
 
 // itemSeparator joins several ItemDescription values.
@@ -45,11 +47,12 @@ func JoinItem(parts ...string) string {
 }
 
 const (
-	errItemTwoLabels  = "model: two fields marked ItemLabel: "
-	errItemTwoBadges  = "model: two fields marked ItemBadge: "
-	errItemNoLabel    = "model: fields marked ItemDescription or ItemBadge need a field marked ItemLabel"
-	errItemNoPK       = "model: listed models need a primary key field"
-	errRefAndOptions  = "model: a field cannot have both Ref and Options: "
+	errItemTwoLabels = "model: two fields marked ItemLabel: "
+	errItemTwoBadges = "model: two fields marked ItemBadge: "
+	errItemTwoFiles  = "model: two fields marked ItemFiles: "
+	errItemNoLabel   = "model: fields marked ItemDescription, ItemBadge or ItemFiles need a field marked ItemLabel"
+	errItemNoPK      = "model: listed models need a primary key field"
+	errRefAndOptions = "model: a field cannot have both Ref and Options: "
 )
 
 // ValidateItem reports the first rule the fields break: at most one ItemLabel and
@@ -57,7 +60,7 @@ const (
 // Ref and Options on the same field. ormc calls it when it generates.
 // Example: if err := model.ValidateItem(ServiceModel.Fields); err != nil { … }
 func ValidateItem(fields []Field) error {
-	label, badge, marked, pk := "", "", false, false
+	label, badge, files, marked, pk := "", "", "", false, false
 	for _, f := range fields {
 		if f.Ref != nil && f.Options != nil {
 			return fmt.Err(errRefAndOptions + f.Name)
@@ -77,6 +80,12 @@ func ValidateItem(fields []Field) error {
 				return fmt.Err(errItemTwoBadges + badge + ", " + f.Name)
 			}
 			badge = f.Name
+			marked = true
+		case ItemFiles:
+			if files != "" {
+				return fmt.Err(errItemTwoFiles + files + ", " + f.Name)
+			}
+			files = f.Name
 			marked = true
 		case ItemDescription:
 			marked = true

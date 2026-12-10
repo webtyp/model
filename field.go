@@ -141,7 +141,22 @@ type Field struct {
 	//
 	// Example: {Name: "medical_history_id", Type: model.Text(), Ref: &MedicalHistoryModel, ShownInParentForm: true}
 	ShownInParentForm bool
-	Exclude           bool // field exists on the generated struct but is NOT part of
+	// KeptBesideChild keeps this field of a parent in its form while a OneRowPerParent child's fields replace the
+	// others: the visit's prescription stays beside the procedure report, so every visit writes it in one place. The
+	// fields not kept are only out of sight: their values stay and are saved as they are.
+	//
+	// Example: {Name: "prescription", Type: input.TextArea(), KeptBesideChild: true}
+	KeptBesideChild bool
+	// OneRowPerParent, beside ShownInParentForm, says the parent has at most one row of this table, written in place:
+	// the parent's form shows this row's fields INSTEAD of its own (a procedure report replaces the visit's free
+	// text), except those marked KeptBesideChild. A new parent that shows it is a draft: the row is shown started from
+	// it (model.StartsFromParent) and the first change saves the parent, then creates the row; an existing parent
+	// without a row gets it on the first change; then it is updated field by field. Which records show it:
+	// model.ChildChooser.
+	//
+	// Example: {Name: "medical_history_id", Type: model.Text(), Ref: &MedicalHistoryModel, ShownInParentForm: true, OneRowPerParent: true}
+	OneRowPerParent bool
+	Exclude         bool // field exists on the generated struct but is NOT part of
 	// Pointers()/EncodeFields()/DecodeFields() — no persistence, no wire codec.
 	// Use for hand-managed data the struct must carry but ormc must not touch
 	// (e.g. a password hash set via a side channel, never scanned/serialized).

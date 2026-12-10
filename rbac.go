@@ -214,14 +214,18 @@ type RoleCode string
 // an escape hatch — which is exactly why it is closed.
 const Wildcard Resource = "*"
 
-// ResourceOf is the permission of a table: the name of its Definition. A
-// Definition with no primary-key field is not a table and gets "" — an enforcer
-// rejects a guarded route with an empty resource at startup (AccessGuarded).
+// ResourceOf is the permission of an entity crud mounts: the name of its Definition. A table (a primary-key field) is
+// one, and so is a read model (no key, but an Allow such as model.Read): crud requires Resource(def.Name) to read it.
+// Anything else (an args DTO) gets "" — an enforcer rejects a guarded route with an empty resource at startup
+// (AccessGuarded).
 //
 //	reg.Operation(OpListServices, h).Requires(model.ResourceOf(&ServiceModel), model.Read)
 func ResourceOf(def *Definition) Resource {
 	if def == nil {
 		return ""
+	}
+	if def.Allow != 0 {
+		return Resource(def.Name)
 	}
 	for _, f := range def.Fields {
 		if f.IsPK() {

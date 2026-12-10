@@ -5,6 +5,7 @@
 | [TestAssuranceZeroValueIsNone](../tests/assurance_test.go) | AssuranceZeroValueIsNone |
 | [TestAssuranceIsOrdered](../tests/assurance_test.go) | AssuranceIsOrdered |
 | [TestAssuranceString](../tests/assurance_test.go) | AssuranceString |
+| [TestChild_OneRowComesFromTheForeignKey](../tests/child_test.go) | a child marked OneRowPerParent on its foreign key is one row per parent; a plain child is a list |
 | [TestCodecRoundTrip](../tests/codec_test.go) | CodecRoundTrip |
 | [TestCodecAllocations](../tests/codec_test.go) | CodecAllocations |
 | [TestDefinition](../tests/definition_test.go) | Definition |
@@ -48,6 +49,7 @@
 | [TestValidateItem_NoMarksIsValid](../tests/item_test.go) | ValidateItem NoMarksIsValid |
 | [TestValidateItem_TwoLabels](../tests/item_test.go) | ValidateItem TwoLabels |
 | [TestValidateItem_TwoBadges](../tests/item_test.go) | ValidateItem TwoBadges |
+| [TestValidateItem_TwoFileCounts](../tests/item_test.go) | a record says how many files it holds at most once (ItemFiles) |
 | [TestValidateItem_DescriptionWithoutLabel](../tests/item_test.go) | ValidateItem DescriptionWithoutLabel |
 | [TestValidateItem_NoPK](../tests/item_test.go) | ValidateItem NoPK |
 | [TestValidateItem_RefAndOptions](../tests/item_test.go) | ValidateItem RefAndOptions |
@@ -71,6 +73,7 @@
 | [TestRolesFor](../tests/rbac_test.go) | RolesFor |
 | [TestAccessRendersAsAWordNotANumber](../tests/rbac_test.go) | AccessRendersAsAWordNotANumber |
 | [TestResourceOf_Table](../tests/resource_test.go) | ResourceOf Table |
+| [TestResourceOf_ReadModel](../tests/resource_test.go) | a read model (no key, Allow Read) is a resource: its name, as crud requires to read it |
 | [TestResourceOf_NotATable](../tests/resource_test.go) | ResourceOf NotATable |
 | [TestResourceOf_Nil](../tests/resource_test.go) | ResourceOf Nil |
 | [TestFeatureResource](../tests/resource_test.go) | FeatureResource |

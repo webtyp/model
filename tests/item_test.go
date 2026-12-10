@@ -96,3 +96,17 @@ func TestValidateItem_RefAndOptions(t *testing.T) {
 		t.Fatalf("expected error containing 'both Ref and Options: zone_id', got: %v", err)
 	}
 }
+
+// A record says how many files it holds once (ItemFiles): two counts would leave the list not knowing which to show.
+func TestValidateItem_TwoFileCounts(t *testing.T) {
+	fields := []Field{
+		{Name: "id", Type: Text(), DB: &FieldDB{PK: true}},
+		{Name: "a", Type: Text(), Item: ItemLabel},
+		{Name: "b", Type: Int(), Item: ItemFiles},
+		{Name: "c", Type: Int(), Item: ItemFiles},
+	}
+	err := ValidateItem(fields)
+	if err == nil || !strings.Contains(err.Error(), "two fields marked ItemFiles: b, c") {
+		t.Fatalf("expected error containing 'two fields marked ItemFiles: b, c', got: %v", err)
+	}
+}

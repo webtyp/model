@@ -56,6 +56,13 @@ type Definition struct {
 	//
 	//	var PatientModel = model.Definition{Name: "patient", ListsOnlyAfterSearch: true, …}
 	ListsOnlyAfterSearch bool
+	// KeepVersions turns on the table's history (D23): every accepted create, update or delete adds an immutable
+	// version (who, on which device, when it was written, the fields and their values), the later written change wins
+	// per field and nothing is refused for a clash. The versions older than KeepVersions are purged; the current row
+	// never is. Zero = no history. A table that keeps versions has no Revision field (crud refuses the pair).
+	//
+	//	KeepVersions: model.Years(15)
+	KeepVersions Days
 	// StaffAlsoDeletes lets the roles that work with the module's records (WorksWithAllRecords, SeesOwnRecords) delete
 	// rows of this entity too; without it only a role that manages everything deletes. The entity's own Delete rule
 	// says when (definitioncheck requires Delete in Allow with AddMyBusinessRule): an attachment its doctor removes
@@ -148,4 +155,44 @@ type Child struct {
 //	if p, ok := rec.(model.Parent); ok { for _, c := range p.Children() { … } }
 type Parent interface {
 	Children() []Child
+}
+
+// OneRow says whether the parent has at most one row of this child, shown in place of the parent's own fields
+// (Field.OneRowPerParent on the child's foreign key).
+//
+//	if c.OneRow() { /* draw the row's fields, not a list */ }
+func (c Child) OneRow() bool {
+	if c.Definition == nil {
+		return false
+	}
+	for _, f := range c.Definition.Fields {
+		if f.Name == c.ParentField {
+			return f.OneRowPerParent
+		}
+	}
+	return false
+}
+
+// ChildChooser is written by hand on a parent record whose children depend on the record itself: a visit booked
+// for a procedure shows the procedure's report, a consultation does not. A parent without it shows every child.
+//
+//	func (h *MedicalHistory) ShowsChild(c model.Child) bool {
+//		return c.Definition != &EndoscopyReportModel || h.FormKind == FormPanendoscopy
+//	}
+type ChildChooser interface {
+	ShowsChild(c Child) bool
+}
+
+// StartsFromParent is written by hand on a child record whose new row starts with what its parent already says, so
+// nobody types it twice: a procedure report starts with the visit's reason as its indication and the normal exam. The
+// screen shows the row started this way before anything is saved, and the module's Create rule calls the same method,
+// so both start it alike. It fills only what is empty.
+//
+//	func (r *EndoscopyReport) StartFrom(parent model.Model) {
+//		if v, ok := parent.(*MedicalHistory); ok && r.Indication == "" {
+//			r.Indication = v.Reason
+//		}
+//	}
+type StartsFromParent interface {
+	StartFrom(parent Model)
 }
