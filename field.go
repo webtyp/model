@@ -54,6 +54,13 @@ type FieldDB struct {
 	//	{Name: "revision", Type: model.Int(), DB: &model.FieldDB{Revision: true}}
 	Revision bool
 
+	// EncryptedOnDevice seals the field's value in a device's database (columncipher, with the person's key): the
+	// server keeps it readable, a stolen device does not. Only text or blob fields that no query filters or sorts by;
+	// never the key, a unique column or a foreign key (definitioncheck). Kept out of text_search.
+	//
+	//	{Name: "reason", Type: input.Textarea(), DB: &model.FieldDB{EncryptedOnDevice: true}}
+	EncryptedOnDevice bool
+
 	// RefColumn/OnDelete apply only when the owning Field is a scalar foreign key
 	// (Field.Ref set — composition kinds carry their ref in the constructor and
 	// never set Field.Ref; see Field.Ref doc).
@@ -181,6 +188,9 @@ func (f Field) IsUnique() bool { return f.DB != nil && f.DB.Unique }
 
 // IsRevision returns true if the field is the row's revision counter.
 func (f Field) IsRevision() bool { return f.DB != nil && f.DB.Revision }
+
+// IsEncryptedOnDevice returns true if the field is sealed in a device's database (FieldDB.EncryptedOnDevice).
+func (f Field) IsEncryptedOnDevice() bool { return f.DB != nil && f.DB.EncryptedOnDevice }
 
 // IsAutoInc returns true if the field is Auto-Increment.
 func (f Field) IsAutoInc() bool { return f.DB != nil && f.DB.AutoInc }

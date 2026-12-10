@@ -74,6 +74,7 @@ Mark one integer field as the row's revision and `crud` rejects an update that w
 ```
 
 `Field.IsRevision()` tells whether a field is that counter. `definitioncheck` refuses a revision that is not an integer, a second one, or the primary key.
+`Field.IsEncryptedOnDevice()` (`DB: &model.FieldDB{EncryptedOnDevice: true}`) marks a text or blob field to be sealed on the device (`columncipher`) and kept out of `text_search`.
 
 - `KeepVersions`: declares how many `model.Days` (e.g. `model.Years(15)`) a table keeps immutable record versions (`model.Versioned`).
 

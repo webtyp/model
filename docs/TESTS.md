@@ -23,6 +23,8 @@
 | [TestFieldOf_AnyErrorThatNamesItsField](../tests/error_test.go) | FieldOf AnyErrorThatNamesItsField |
 | [TestFieldTypeString](../tests/field_test.go) | FieldTypeString |
 | [TestFieldDisplayTexts](../tests/field_test.go) | FieldDisplayTexts |
+| [TestField_EncryptedOnDeviceIsReported](../tests/field_encrypted_test.go) | IsEncryptedOnDevice follows FieldDB.EncryptedOnDevice and is false without DB |
+| [TestTextSearch_SkipsFieldsEncryptedOnDevice](../tests/field_encrypted_test.go) | TextSearchFields skips fields marked EncryptedOnDevice |
 | [TestBaseKinds](../tests/field_test.go) | BaseKinds |
 | [TestFieldValidate_FailClosed](../tests/field_test.go) | FieldValidate FailClosed |
 | [TestFieldValidate_ExplicitWhitelistReplacesTextFloor](../tests/field_test.go) | FieldValidate ExplicitWhitelistReplacesTextFloor |

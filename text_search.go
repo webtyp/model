@@ -21,14 +21,14 @@ type SearchableText interface {
 }
 
 // TextSearchFields returns, in schema order, the indexes of the fields whose value enters the row's
-// text_search: a SearchableText kind that is neither a primary key nor ServerOnly. Empty → the table has
-// no text_search column.
+// text_search: a SearchableText kind that is neither a primary key, ServerOnly, nor encrypted on the device
+// (their text must not reach a searchable column). Empty → the table has no text_search column.
 //
 //	idx := model.TextSearchFields(p.Schema()) // rut, name, phone, email of a patient
 func TextSearchFields(schema []Field) []int {
 	var idx []int
 	for i, f := range schema {
-		if f.IsPK() || f.ServerOnly {
+		if f.IsPK() || f.ServerOnly || f.IsEncryptedOnDevice() {
 			continue
 		}
 		if _, ok := f.Type.(SearchableText); ok {
