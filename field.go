@@ -623,6 +623,41 @@ func WriteValues(schema []Field, ptrs []any, vals []any) {
 	}
 }
 
+// ZeroValues writes the zero value into the fields of schema that keep says, through the same pointer kinds WriteValues knows.
+func ZeroValues(schema []Field, ptrs []any, keep func(Field) bool) {
+	for i := range schema {
+		if i >= len(ptrs) || ptrs[i] == nil || !keep(schema[i]) {
+			continue
+		}
+		switch p := ptrs[i].(type) {
+		case *string:
+			*p = ""
+		case *int64:
+			*p = 0
+		case *int:
+			*p = 0
+		case *int32:
+			*p = 0
+		case *uint:
+			*p = 0
+		case *uint32:
+			*p = 0
+		case *uint64:
+			*p = 0
+		case *float64:
+			*p = 0
+		case *float32:
+			*p = 0
+		case *bool:
+			*p = false
+		case *[]byte:
+			*p = nil
+		case *[]int:
+			*p = nil
+		}
+	}
+}
+
 // ReadStringPtr reads a string from a typed pointer.
 // Returns the string value and true if the pointer is *string, or ("", false) otherwise.
 func ReadStringPtr(ptr any) (string, bool) {

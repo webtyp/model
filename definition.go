@@ -70,6 +70,11 @@ type Definition struct {
 	//
 	//	var AttachmentModel = model.Definition{Name: "attachment", Allow: model.Create | model.Read | model.Delete, StaffAlsoDeletes: true, …}
 	StaffAlsoDeletes bool
+	// Indexes are the indexes this table declares so the database finds rows by those columns without reading the whole table.
+	// SQL databases create them (ddl.Sync); indexdb ignores them.
+	//
+	//	Indexes: []model.Index{{Fields: []string{"tenant_id", "document_type", "rut"}}}
+	Indexes []Index
 }
 
 // Allower is implemented by the struct ormc generates from a Definition: what the table offers through the API.

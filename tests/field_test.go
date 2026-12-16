@@ -398,6 +398,17 @@ func TestWriteValuesRoundTripsReadValues(t *testing.T) {
 	}
 }
 
+func TestZeroValuesClearsOnlyMatchingFields(t *testing.T) {
+	m := &fullMock{Text: "keep", Int: 10, Int32: 32, Int64: 64, U: 1, U32: 2, U64: 3, Float: 1.5, Float32: 2.5, Bool: true, Blob: []byte{1}, Raw: "r"}
+	ZeroValues(m.Schema(), m.Pointers(), func(f Field) bool { return f.Name != "text" })
+	if m.Text != "keep" {
+		t.Fatalf("kept field cleared: %q", m.Text)
+	}
+	if m.Int != 0 || m.Int32 != 0 || m.Int64 != 0 || m.U != 0 || m.U32 != 0 || m.U64 != 0 || m.Float != 0 || m.Float32 != 0 || m.Bool || m.Blob != nil || m.Raw != "" {
+		t.Fatalf("non-kept fields not zeroed: %+v", m)
+	}
+}
+
 func TestIsZeroPtrAllTypes(t *testing.T) {
 	var s = ""
 	if !IsZeroPtr(&s, FieldText) {
