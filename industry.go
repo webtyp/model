@@ -47,6 +47,7 @@ const (
 	WorksWithAllRecords                       // staff/reception: create, read and update all records
 	SeesOwnRecords                            // client/patient: create, read and update only own linked records
 	VisitsWithoutAccount                      // visitor: read-only without an account
+	ReadsOnly                                 // staff who consult the records but never change them (e.g. the organisation's own data for reception)
 )
 
 // ModuleUseOverride sets a different ModuleUse for one named module within a Role.
