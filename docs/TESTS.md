@@ -120,5 +120,4 @@
 | [TestConfigurable_SupportsIndustry](../tests/configurable_test.go) | SupportsIndustry checks whether a module supports an industry. |
 | [TestConfigurable_IconForIndustryFallsBackToDefault](../tests/configurable_test.go) | IconForIndustry returns the override or falls back to default Icon. |
 | [TestConfigurable_RoleUseForAppliesOverride](../tests/configurable_test.go) | Role.UseFor returns the module override or the role's default use. |
-| [TestZeroValuesClearsOnlyMatchingFields](../tests/field_test.go) | ZeroValues clears only the fields matched by keep. |
 | [TestIndexName](../tests/index_test.go) | IndexName formats idx_ and ux_ index names. |
