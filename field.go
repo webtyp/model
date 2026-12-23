@@ -175,6 +175,9 @@ type Field struct {
 	//
 	// Example: {Name: "balance", Type: model.Int(), ServerOnly: true}
 	ServerOnly bool
+	// PublicRole declares which slot on the public website and schema.org JSON-LD this field fills (PublicTitle,
+	// PublicSummary, PublicPrice, ...). The zero value (PublicRoleNone) keeps the field private.
+	PublicRole PublicRole
 	// HiddenFromRecordOwner hides internal fields (notes, active flags) when the caller uses the module in SeesOwnRecords.
 	HiddenFromRecordOwner bool
 	Permitted             // embedded: validation rules (characters, min/max)

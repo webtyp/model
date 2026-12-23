@@ -1,0 +1,66 @@
+package model
+
+import "webtyp.com/fmt"
+
+// PublicKind classifies an entity whose explicitly marked fields may appear on the public website and in schema.org
+// JSON-LD. The zero value (PublicNone) keeps the entire table private — fail-closed by default.
+type PublicKind uint8
+
+const (
+	PublicNone         PublicKind = iota // private: never exposed on the public site
+	PublicOrganization                   // organization profile / brand identity (schema.org/Organization)
+	PublicService                        // offered service or specialty (schema.org/Service)
+	PublicPerson                         // practitioner or team member (schema.org/Person)
+	PublicHours                          // weekly opening hours (schema.org/OpeningHoursSpecification)
+	PublicHoliday                        // dated holiday or closure
+	PublicArticle                        // published news or editorial post (schema.org/Article)
+)
+
+// PublicRole declares which slot of a public entity a field fills on the public website, Open Graph, JSON-LD and
+// llms.txt. The zero value (PublicRoleNone) keeps the field private — internal business fields never leak.
+type PublicRole uint8
+
+const (
+	PublicRoleNone     PublicRole = iota // private: never leaves the system
+	PublicTitle                          // primary public name / heading
+	PublicSummary                        // short public description or specialty
+	PublicBody                           // full public text / article body
+	PublicPrice                          // public price
+	PublicCurrency                       // currency code for PublicPrice
+	PublicImage                          // public photo or logo
+	PublicPhone                          // public contact phone
+	PublicEmail                          // public contact email
+	PublicAddress                        // public street address
+	PublicWebsite                        // public website URL
+	PublicDate                           // public date (holiday, article publish date)
+	PublicSchedule                       // public schedule / opening-hours window
+)
+
+const (
+	errPublicKindNoFields = "model: PublicKind set but no field declares a PublicRole: "
+	errPublicRoleNoKind   = "model: field declares PublicRole without Definition.PublicKind: "
+	errPublicEncrypted    = "model: a field encrypted on device cannot declare a PublicRole: "
+)
+
+// ValidatePublic checks that public visibility declarations are consistent:
+//   - a Definition with PublicKind != PublicNone must mark at least one field with PublicRole != PublicRoleNone;
+//   - a field with PublicRole != PublicRoleNone requires its Definition to declare a PublicKind;
+//   - a field marked EncryptedOnDevice can never declare a PublicRole.
+func ValidatePublic(def Definition) error {
+	hasPublicField := false
+	for _, f := range def.Fields {
+		if f.PublicRole != PublicRoleNone {
+			if def.PublicKind == PublicNone {
+				return fmt.Err(errPublicRoleNoKind + def.Name + "." + f.Name)
+			}
+			if f.IsEncryptedOnDevice() {
+				return fmt.Err(errPublicEncrypted + def.Name + "." + f.Name)
+			}
+			hasPublicField = true
+		}
+	}
+	if def.PublicKind != PublicNone && !hasPublicField {
+		return fmt.Err(errPublicKindNoFields + def.Name)
+	}
+	return nil
+}

@@ -70,6 +70,9 @@ type Definition struct {
 	//
 	//	var AttachmentModel = model.Definition{Name: "attachment", Allow: model.Create | model.Read | model.Delete, StaffAlsoDeletes: true, …}
 	StaffAlsoDeletes bool
+	// PublicKind marks which public-site / schema.org concept this table feeds (PublicService, PublicPerson, ...).
+	// The zero value (PublicNone) keeps the entire table private; only fields marked with PublicRole are exposed.
+	PublicKind PublicKind
 	// Indexes are the indexes this table declares so the database finds rows by those columns without reading the whole table.
 	// SQL databases create them (ddl.Sync); indexdb ignores them.
 	//
