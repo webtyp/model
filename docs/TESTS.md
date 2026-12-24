@@ -114,6 +114,7 @@
 | [TestTextSearch_FieldsSkipKeyServerOnlyAndPlainKinds](../tests/text_search_test.go) | Only searchable kinds that are neither key nor server-only enter text_search. |
 | [TestTextSearch_ValueJoinsFieldsInSearchForm](../tests/text_search_test.go) | The row's text_search joins its fields in search form. |
 | [TestTextSearch_DigitsOfTwoFieldsNeverMerge](../tests/text_search_test.go) | Digits of two fields never merge into one word. |
+| [TestHasOneRecordPerTenant_OnlyForATableThatDeclaresIt](../tests/one_record_test.go) | A table declared OneRecordPerTenant reports it through its generated method; any other record does not. |
 | [TestTextSearch_EmptyFieldsAreSkipped](../tests/text_search_test.go) | Empty fields add nothing. |
 | [TestTextSearch_NoValuesIsEmpty](../tests/text_search_test.go) | No values give an empty text_search. |
 | [TestConfigurable_AnyIndustryReturnsFreshSlice](../tests/configurable_test.go) | AnyIndustry returns a fresh slice with all four industries. |

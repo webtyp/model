@@ -56,6 +56,12 @@ type Definition struct {
 	//
 	//	var PatientModel = model.Definition{Name: "patient", ListsOnlyAfterSearch: true, …}
 	ListsOnlyAfterSearch bool
+	// OneRecordPerTenant says the table holds one record per organization, edited in place: its settings, its
+	// profile. crud refuses a second create of the same tenant and the screen (crudview) draws that one record's form,
+	// already open, with no list and no «+». Needs Create, Read and Update in Allow (definitioncheck).
+	//
+	//	var SettingsModel = model.Definition{Name: "public_site_settings", OneRecordPerTenant: true, …}
+	OneRecordPerTenant bool
 	// KeepVersions turns on the table's history (D23): every accepted create, update or delete adds an immutable
 	// version (who, on which device, when it was written, the fields and their values), the later written change wins
 	// per field and nothing is refused for a clash. The versions older than KeepVersions are purged; the current row

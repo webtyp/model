@@ -45,22 +45,25 @@ type Kinded interface {
 	Kind() ErrorKind
 }
 
-// Invalid, NotFound, Conflict and Forbidden are refusals a module declares as constants:
+// Invalid, NotFound, Conflict, Forbidden and Unreachable are errors a module declares as constants:
 //
 //	const ErrNotFound model.NotFound = "service not found"
 type Invalid string
 type NotFound string
 type Conflict string
 type Forbidden string
+type Unreachable string
 
-func (e Invalid) Error() string     { return string(e) }
-func (e Invalid) Kind() ErrorKind   { return ErrorInvalid }
-func (e NotFound) Error() string    { return string(e) }
-func (e NotFound) Kind() ErrorKind  { return ErrorNotFound }
-func (e Conflict) Error() string    { return string(e) }
-func (e Conflict) Kind() ErrorKind  { return ErrorConflict }
-func (e Forbidden) Error() string   { return string(e) }
-func (e Forbidden) Kind() ErrorKind { return ErrorForbidden }
+func (e Invalid) Error() string       { return string(e) }
+func (e Invalid) Kind() ErrorKind     { return ErrorInvalid }
+func (e NotFound) Error() string      { return string(e) }
+func (e NotFound) Kind() ErrorKind    { return ErrorNotFound }
+func (e Conflict) Error() string      { return string(e) }
+func (e Conflict) Kind() ErrorKind    { return ErrorConflict }
+func (e Forbidden) Error() string     { return string(e) }
+func (e Forbidden) Kind() ErrorKind   { return ErrorForbidden }
+func (e Unreachable) Error() string   { return string(e) }
+func (e Unreachable) Kind() ErrorKind { return ErrorUnreachable }
 
 // FieldError is a validation failure of one field. Its text is the cause as before
 // ("name required"); Field is the field's Name, so a form can paint it.
