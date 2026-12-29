@@ -123,4 +123,4 @@
 | [TestConfigurable_IconForIndustryFallsBackToDefault](../tests/configurable_test.go) | IconForIndustry returns the override or falls back to default Icon. |
 | [TestConfigurable_RoleUseForAppliesOverride](../tests/configurable_test.go) | Role.UseFor returns the module override or the role's default use. |
 | [TestIndexName](../tests/index_test.go) | IndexName formats idx_ and ux_ index names. |
-| [TestValidatePublic](../tests/public_test.go) | PublicKind and PublicRole are private by default and require each other |
+| [TestValidatePublic](../tests/public_test.go) | PublicKind and PublicRole are private by default and require each other; PublishedOnSave is accepted only for the organization, its hours and its holidays |

@@ -88,4 +88,24 @@ func TestValidatePublic(t *testing.T) {
 			t.Fatal("expected error when PublicShownWhenTrue is the only public field")
 		}
 	})
+
+	t.Run("PublishedOnSave is only for facts", func(t *testing.T) {
+		def := func(kind model.PublicKind) model.Definition {
+			return model.Definition{Name: "x", PublicKind: kind, PublicTiming: model.PublishedOnSave,
+				Fields: model.Fields{{Name: "name", Type: model.Text(), PublicRole: model.PublicTitle}}}
+		}
+		for _, kind := range []model.PublicKind{model.PublicOrganization, model.PublicHours, model.PublicHoliday} {
+			if err := model.ValidatePublic(def(kind)); err != nil {
+				t.Fatalf("kind %d is a fact and was refused: %v", kind, err)
+			}
+		}
+		for _, kind := range []model.PublicKind{model.PublicService, model.PublicPerson, model.PublicArticle} {
+			if err := model.ValidatePublic(def(kind)); err == nil {
+				t.Fatalf("kind %d is reviewed content and may not go out by itself", kind)
+			}
+		}
+		if err := model.ValidatePublic(model.Definition{Name: "x", PublicTiming: model.PublishedOnSave}); err == nil {
+			t.Fatal("PublishedOnSave on a private table was accepted")
+		}
+	})
 }

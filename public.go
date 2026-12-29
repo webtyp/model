@@ -16,6 +16,17 @@ const (
 	PublicArticle                        // published news or editorial post (schema.org/Article)
 )
 
+// PublicTiming says when a saved change of a public entity reaches the public website. The zero value waits until
+// somebody publishes the site.
+type PublicTiming uint8
+
+const (
+	PublishedOnRequest PublicTiming = iota // waits, with the other changes, for somebody to press Publish
+	// PublishedOnSave is for facts a visitor acts on (opening hours, a closed day, a phone): the change goes out by
+	// itself when whoever saved it may publish the site; otherwise it waits for the approval of somebody who may.
+	PublishedOnSave
+)
+
 // PublicRole declares which slot of a public entity a field fills on the public website, Open Graph, JSON-LD and
 // llms.txt. The zero value (PublicRoleNone) keeps the field private — internal business fields never leak.
 type PublicRole uint8
@@ -43,13 +54,15 @@ const (
 	errPublicRoleNoKind     = "model: field declares PublicRole without Definition.PublicKind: "
 	errPublicEncrypted      = "model: a field encrypted on device cannot declare a PublicRole: "
 	errPublicGateMustBeBool = "model: PublicShownWhenTrue requires a boolean field: "
+	errPublicOnSaveKind     = "model: PublishedOnSave is for the organization, its hours and its holidays: "
 )
 
 // ValidatePublic checks that public visibility declarations are consistent:
 //   - a Definition with PublicKind != PublicNone must mark at least one field with PublicRole != PublicRoleNone;
 //   - a field with PublicRole != PublicRoleNone requires its Definition to declare a PublicKind;
 //   - a field marked EncryptedOnDevice can never declare a PublicRole;
-//   - PublicShownWhenTrue is valid only on a boolean field (FieldBool).
+//   - PublicShownWhenTrue is valid only on a boolean field (FieldBool);
+//   - PublishedOnSave is valid only for facts: PublicOrganization, PublicHours and PublicHoliday.
 func ValidatePublic(def Definition) error {
 	hasPublicField := false
 	for _, f := range def.Fields {
@@ -70,6 +83,13 @@ func ValidatePublic(def Definition) error {
 	}
 	if def.PublicKind != PublicNone && !hasPublicField {
 		return fmt.Err(errPublicKindNoFields + def.Name)
+	}
+	if def.PublicTiming == PublishedOnSave {
+		switch def.PublicKind {
+		case PublicOrganization, PublicHours, PublicHoliday:
+		default:
+			return fmt.Err(errPublicOnSaveKind + def.Name)
+		}
 	}
 	return nil
 }

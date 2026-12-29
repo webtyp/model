@@ -79,6 +79,11 @@ type Definition struct {
 	// PublicKind marks which public-site / schema.org concept this table feeds (PublicService, PublicPerson, ...).
 	// The zero value (PublicNone) keeps the entire table private; only fields marked with PublicRole are exposed.
 	PublicKind PublicKind
+	// PublicTiming says when a saved change of this table reaches the public website: with the next Publish (zero
+	// value), or by itself (PublishedOnSave) for facts a visitor acts on.
+	//
+	//	var ClosureModel = model.Definition{Name: "closure", PublicKind: model.PublicHoliday, PublicTiming: model.PublishedOnSave, …}
+	PublicTiming PublicTiming
 	// Indexes are the indexes this table declares so the database finds rows by those columns without reading the whole table.
 	// SQL databases create them (ddl.Sync); indexdb ignores them.
 	//
