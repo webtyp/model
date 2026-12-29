@@ -19,6 +19,8 @@ const (
 
 var fieldTypeNames = []string{"text", "int", "float", "bool", "blob", "struct", "intslice", "structslice", "raw"}
 
+const fieldTypeTextarea = "textarea"
+
 // RawJSON is a type alias for string that signals pre-serialized JSON content.
 // Like encoding/json.RawMessage, it tells the encoder to emit the value inline
 // without quoting or re-serializing, avoiding linter warnings about the `json:",raw"` tag.
@@ -237,9 +239,10 @@ func (f Field) validate(value string) error {
 	}
 
 	// Baseline kind validation — skipped only when the field declares its
-	// own positive whitelist AND the kind is the base Text kind (its floor
-	// is a default; an explicit field charset replaces it).
-	skipKindFloor := f.hasPositiveCharRules() && f.Type.Name() == fieldTypeNames[FieldText]
+	// own positive whitelist AND the kind is a free-text base kind ("text"
+	// or "textarea", matching PermittedOver on the client).
+	kindName := f.Type.Name()
+	skipKindFloor := f.hasPositiveCharRules() && (kindName == fieldTypeNames[FieldText] || kindName == fieldTypeTextarea)
 	if !skipKindFloor {
 		if err := f.Type.Validate(value); err != nil {
 			return fmt.Err(f.Name, err)

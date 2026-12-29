@@ -32,20 +32,23 @@ const (
 	PublicEmail                          // public contact email
 	PublicAddress                        // public street address
 	PublicWebsite                        // public website URL
-	PublicDate                           // public date (holiday, article publish date)
-	PublicSchedule                       // public schedule / opening-hours window
+	PublicDate          // public date (holiday, article publish date)
+	PublicSchedule      // public schedule / opening-hours window
+	PublicShownWhenTrue // boolean visibility gate: row appears on the public site only while true
 )
 
 const (
-	errPublicKindNoFields = "model: PublicKind set but no field declares a PublicRole: "
-	errPublicRoleNoKind   = "model: field declares PublicRole without Definition.PublicKind: "
-	errPublicEncrypted    = "model: a field encrypted on device cannot declare a PublicRole: "
+	errPublicKindNoFields    = "model: PublicKind set but no field declares a PublicRole: "
+	errPublicRoleNoKind      = "model: field declares PublicRole without Definition.PublicKind: "
+	errPublicEncrypted       = "model: a field encrypted on device cannot declare a PublicRole: "
+	errPublicGateMustBeBool  = "model: PublicShownWhenTrue requires a boolean field: "
 )
 
 // ValidatePublic checks that public visibility declarations are consistent:
 //   - a Definition with PublicKind != PublicNone must mark at least one field with PublicRole != PublicRoleNone;
 //   - a field with PublicRole != PublicRoleNone requires its Definition to declare a PublicKind;
-//   - a field marked EncryptedOnDevice can never declare a PublicRole.
+//   - a field marked EncryptedOnDevice can never declare a PublicRole;
+//   - PublicShownWhenTrue is valid only on a boolean field (FieldBool).
 func ValidatePublic(def Definition) error {
 	hasPublicField := false
 	for _, f := range def.Fields {
@@ -56,7 +59,12 @@ func ValidatePublic(def Definition) error {
 			if f.IsEncryptedOnDevice() {
 				return fmt.Err(errPublicEncrypted + def.Name + "." + f.Name)
 			}
-			hasPublicField = true
+			if f.PublicRole == PublicShownWhenTrue && (f.Type == nil || f.Type.Storage() != FieldBool) {
+				return fmt.Err(errPublicGateMustBeBool + def.Name + "." + f.Name)
+			}
+			if f.PublicRole != PublicShownWhenTrue {
+				hasPublicField = true
+			}
 		}
 	}
 	if def.PublicKind != PublicNone && !hasPublicField {

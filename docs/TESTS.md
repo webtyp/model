@@ -56,6 +56,7 @@
 | [TestValidateItem_NoPK](../tests/item_test.go) | ValidateItem NoPK |
 | [TestValidateItem_RefAndOptions](../tests/item_test.go) | ValidateItem RefAndOptions |
 | [TestFieldPermitted_ExtendsTextKindCharset](../tests/kind_permitted_override_test.go) | FieldPermitted ExtendsTextKindCharset |
+| [TestFieldPermitted_ExtendsTextareaKindCharset](../tests/kind_permitted_override_test.go) | Explicit field-level Permitted replaces textarea kind floor (client/server parity) |
 | [TestFieldPermitted_StillRejectsUnlisted](../tests/kind_permitted_override_test.go) | FieldPermitted StillRejectsUnlisted |
 | [TestPermittedValidate](../tests/permitted_test.go) | PermittedValidate |
 | [TestPermittedErrorMessages](../tests/permitted_test.go) | PermittedErrorMessages |

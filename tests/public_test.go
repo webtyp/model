@@ -51,4 +51,41 @@ func TestValidatePublic(t *testing.T) {
 			t.Fatal("expected error when PublicRole is set without PublicKind")
 		}
 	})
+
+	t.Run("PublicShownWhenTrue requires bool and at least one display field", func(t *testing.T) {
+		valid := model.Definition{
+			Name:       "staff_member",
+			PublicKind: model.PublicPerson,
+			Fields: model.Fields{
+				{Name: "name", Type: model.Text(), PublicRole: model.PublicTitle},
+				{Name: "is_active", Type: model.Bool(), PublicRole: model.PublicShownWhenTrue},
+			},
+		}
+		if err := model.ValidatePublic(valid); err != nil {
+			t.Fatalf("valid PublicShownWhenTrue rejected: %v", err)
+		}
+
+		nonBool := model.Definition{
+			Name:       "staff_member",
+			PublicKind: model.PublicPerson,
+			Fields: model.Fields{
+				{Name: "name", Type: model.Text(), PublicRole: model.PublicTitle},
+				{Name: "status", Type: model.Text(), PublicRole: model.PublicShownWhenTrue},
+			},
+		}
+		if err := model.ValidatePublic(nonBool); err == nil {
+			t.Fatal("expected error when PublicShownWhenTrue is on non-bool field")
+		}
+
+		gateOnly := model.Definition{
+			Name:       "staff_member",
+			PublicKind: model.PublicPerson,
+			Fields: model.Fields{
+				{Name: "is_active", Type: model.Bool(), PublicRole: model.PublicShownWhenTrue},
+			},
+		}
+		if err := model.ValidatePublic(gateOnly); err == nil {
+			t.Fatal("expected error when PublicShownWhenTrue is the only public field")
+		}
+	})
 }

@@ -38,6 +38,36 @@ func TestFieldPermitted_ExtendsTextKindCharset(t *testing.T) {
 	}
 }
 
+type fakeTextareaKind struct{ floor Permitted }
+
+func (k fakeTextareaKind) Name() string        { return "textarea" }
+func (k fakeTextareaKind) Storage() FieldType  { return FieldText }
+func (k fakeTextareaKind) Validate(s string) error { return k.floor.Validate("textarea", s) }
+
+// Regression: textarea is a free-text base kind whose default Permitted is
+// replaced on the client by Field.PermittedOver; the server must apply the same
+// rule when the field declares an explicit positive whitelist (e.g. Markdown).
+func TestFieldPermitted_ExtendsTextareaKindCharset(t *testing.T) {
+	body := Field{
+		Name: "body",
+		Type: fakeTextareaKind{floor: Permitted{Letters: true, Numbers: true, Spaces: true, BreakLine: true, Extra: []rune(".,-")}},
+		Permitted: Permitted{
+			Letters:   true,
+			Numbers:   true,
+			Tilde:     true,
+			Spaces:    true,
+			BreakLine: true,
+			Extra:     []rune("**[]()#/¿¡?!.,-"),
+		},
+	}
+	if err := body.Validate("## ¿Quiénes somos?\n**Hola** [link](/about)"); err != nil {
+		t.Fatalf("textarea with explicit Permitted failed: %v", err)
+	}
+	if err := body.Validate("<script>alert(1)</script>"); err == nil {
+		t.Fatal("chars outside the explicit textarea whitelist must keep failing")
+	}
+}
+
 // Control: the same field-level Permitted still rejects what the author did
 // NOT include (the whitelist governs in both directions).
 func TestFieldPermitted_StillRejectsUnlisted(t *testing.T) {
