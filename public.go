@@ -21,27 +21,28 @@ const (
 type PublicRole uint8
 
 const (
-	PublicRoleNone     PublicRole = iota // private: never leaves the system
-	PublicTitle                          // primary public name / heading
-	PublicSummary                        // short public description or specialty
-	PublicBody                           // full public text / article body
-	PublicPrice                          // public price
-	PublicCurrency                       // currency code for PublicPrice
-	PublicImage                          // public photo or logo
-	PublicPhone                          // public contact phone
-	PublicEmail                          // public contact email
-	PublicAddress                        // public street address
-	PublicWebsite                        // public website URL
-	PublicDate          // public date (holiday, article publish date)
-	PublicSchedule      // public schedule / opening-hours window
-	PublicShownWhenTrue // boolean visibility gate: row appears on the public site only while true
+	PublicRoleNone      PublicRole = iota // private: never leaves the system
+	PublicTitle                           // primary public name / heading
+	PublicSummary                         // short public description or specialty
+	PublicBody                            // full public text / article body
+	PublicPrice                           // public price
+	PublicCurrency                        // currency code for PublicPrice
+	PublicImage                           // public photo or logo
+	PublicPhone                           // public contact phone
+	PublicEmail                           // public contact email
+	PublicAddress                         // public street address
+	PublicCity                            // city or town of PublicAddress, the word people add to a search
+	PublicWebsite                         // public website URL
+	PublicDate                            // public date (holiday, article publish date)
+	PublicSchedule                        // public schedule / opening-hours window
+	PublicShownWhenTrue                   // boolean visibility gate: row appears on the public site only while true
 )
 
 const (
-	errPublicKindNoFields    = "model: PublicKind set but no field declares a PublicRole: "
-	errPublicRoleNoKind      = "model: field declares PublicRole without Definition.PublicKind: "
-	errPublicEncrypted       = "model: a field encrypted on device cannot declare a PublicRole: "
-	errPublicGateMustBeBool  = "model: PublicShownWhenTrue requires a boolean field: "
+	errPublicKindNoFields   = "model: PublicKind set but no field declares a PublicRole: "
+	errPublicRoleNoKind     = "model: field declares PublicRole without Definition.PublicKind: "
+	errPublicEncrypted      = "model: a field encrypted on device cannot declare a PublicRole: "
+	errPublicGateMustBeBool = "model: PublicShownWhenTrue requires a boolean field: "
 )
 
 // ValidatePublic checks that public visibility declarations are consistent:
